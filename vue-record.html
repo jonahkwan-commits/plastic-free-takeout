@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue.js 減塑紀錄延伸版</title>
+<script src="vue.global.prod.js"></script>
+<script>window.Vue||document.write('<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"><\/script>')</script>
+<style>
+:root{--bg:#f3f7f6;--surface:#fff;--ink:#12302f;--muted:#5c7775;--line:#d5e3e1;--accent:#0e7c86;--soft:#e3f1ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:760px;margin:auto;padding:24px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.45rem;margin:0}p{color:var(--muted)}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+input{font:inherit;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--surface);color:var(--ink)}
+.action{display:flex;align-items:center;gap:12px}.name{flex:1}.name small{display:block;color:var(--muted)}
+button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 13px;font:inherit;cursor:pointer}
+button.plus{background:var(--accent);color:white;border-color:var(--accent)}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.counter{display:flex;align-items:center;gap:8px}.counter output{min-width:20px;text-align:center;font-weight:700}
+.summary{font-size:1.05rem;font-weight:700}.notice{background:var(--soft);padding:10px 12px;border-radius:10px}.search{width:100%;margin:8px 0 14px}.totals{display:flex;gap:18px;flex-wrap:wrap}.totals b{color:var(--accent)}
+@media(max-width:560px){.actions{grid-template-columns:1fr}.action{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main id="app">
+<header><div><h1>🌱 Vue.js 減塑紀錄</h1><p>Vue 3 元件化操作示範，與主網站共用瀏覽器資料。</p></div><a href="index.html">← 回到主網站</a></header>
+<div class="card">
+  <label for="date">記錄日期：</label>
+  <input id="date" type="date" v-model="selectedDate" :max="today">
+  <p class="notice">資料儲存在 localStorage 的 <code>plastic-data</code>，因此需在同一個網站來源（origin）下開啟，才能與主網站同步。</p>
+  <div class="summary">本日 {{ todayCount }} 件｜約減少 {{ todayWeight }} 公克塑膠</div>
+  <div class="totals"><span>累積 {{ allCount }} 件</span><span>估計減少 <b>{{ allWeight }} g</b></span></div>
+</div>
+<h2>選擇減塑行動</h2>
+<input class="search" type="search" v-model="searchText" placeholder="搜尋行動，例如：飲料杯、購物袋">
+<div class="actions">
+  <article class="card action" v-for="item in filteredActions" :key="item.id">
+    <span>{{ item.emoji }}</span><div class="name"><b>{{ item.name }}</b><small>每次約 {{ item.grams }} g</small></div>
+    <div class="counter">
+      <button type="button" @click="change(item.id,-1)" :aria-label="'減少'+item.name">−</button>
+      <output>{{ current[item.id] || 0 }}</output>
+      <button class="plus" type="button" @click="change(item.id,1)" :aria-label="'增加'+item.name">＋</button>
+    </div>
+  </article>
+</div>
+<div class="card"><button @click="resetDay">清除這一天的紀錄</button> <span v-if="message" role="status">{{ message }}</span></div>
+</main>
+<script>
+const {createApp,computed,reactive,ref,watch}=Vue;
+createApp({
+ setup(){
+  const actions=[
+   {id:'cup',emoji:'🥤',name:'自備飲料杯',grams:12},{id:'cutlery',emoji:'🍴',name:'自備餐具',grams:8},
+   {id:'bag',emoji:'🛍️',name:'拒絕塑膠袋',grams:6},{id:'straw',emoji:'🥢',name:'不用吸管',grams:1},
+   {id:'box',emoji:'🍱',name:'自備餐盒',grams:25},{id:'bottle',emoji:'🚰',name:'自備水壺',grams:15},
+   {id:'tote',emoji:'👜',name:'自備購物袋',grams:6},{id:'lid',emoji:'☕',name:'不用杯蓋',grams:2},
+   {id:'pack',emoji:'📦',name:'拒絕免洗餐具包',grams:5},{id:'tissue',emoji:'🧻',name:'自備手帕／不拿濕紙巾',grams:3},
+   {id:'refill',emoji:'🧴',name:'選擇補充包／補充站',grams:8},{id:'loose',emoji:'🥬',name:'選購散裝蔬果',grams:4},
+   {id:'reuse',emoji:'♻️',name:'重複使用包裝容器',grams:5},{id:'straw_reuse',emoji:'🥤',name:'自備環保吸管',grams:1},
+   {id:'bulk',emoji:'🛒',name:'選擇大包裝減少小包裝',grams:6},{id:'no_sachet',emoji:'🧂',name:'拒絕不必要的醬料包',grams:2},
+   {id:'takeaway_box',emoji:'🥡',name:'外帶自備可重複餐盒',grams:20},{id:'repair',emoji:'🪡',name:'修補物品而非立即購買新品',grams:10},
+   {id:'secondhand',emoji:'👕',name:'選擇二手或循環用品',grams:12}
+  ];
+  const dateKey=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+  const today=dateKey(new Date()),selectedDate=ref(today),store=reactive({});
+  const message=ref(''),searchText=ref('');
+  try{Object.assign(store,JSON.parse(localStorage.getItem('plastic-data')||'{}'))}catch(e){}
+  const current=computed(()=>store[selectedDate.value]||{});
+  const todayCount=computed(()=>Object.values(current.value).reduce((a,b)=>a+b,0));
+  const todayWeight=computed(()=>actions.reduce((sum,a)=>sum+(current.value[a.id]||0)*a.grams,0));
+  const filteredActions=computed(()=>actions.filter(a=>(a.name+' '+a.id).toLowerCase().includes(searchText.value.trim().toLowerCase())));
+  const allCount=computed(()=>Object.values(store).reduce((sum,day)=>sum+Object.values(day).reduce((a,b)=>a+b,0),0));
+  const allWeight=computed(()=>Object.values(store).reduce((sum,day)=>sum+actions.reduce((w,a)=>w+(day[a.id]||0)*a.grams,0),0));
+  function persist(){localStorage.setItem('plastic-data',JSON.stringify(store))}
+  function change(id,delta){
+   if(!store[selectedDate.value])store[selectedDate.value]={};
+   const next=Math.max(0,(store[selectedDate.value][id]||0)+delta);
+   if(next)store[selectedDate.value][id]=next;else delete store[selectedDate.value][id];
+   if(!Object.keys(store[selectedDate.value]).length)delete store[selectedDate.value];
+   persist();message.value='已儲存';setTimeout(()=>message.value='',1200);
+  }
+  function resetDay(){if(!confirm('確定清除這一天的紀錄？'))return;delete store[selectedDate.value];persist();message.value='已清除'}
+  // 若主網站在另一個分頁更新資料，重新載入 Vue 畫面狀態
+  window.addEventListener('storage',e=>{if(e.key==='plastic-data'){Object.keys(store).forEach(k=>delete store[k]);try{Object.assign(store,JSON.parse(e.newValue||'{}'))}catch(err){}}});
+  return {actions,filteredActions,searchText,today,selectedDate,current,todayCount,todayWeight,allCount,allWeight,message,change,resetDay};
+ }
+}).mount('#app');
+</script>
+</body>
+</html>

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外帶減塑挑戰｜不知道取什麼</title>
+<style>
+:root{
+  --bg:#f3f7f6; --surface:#ffffff; --ink:#12302f; --muted:#5c7775; --line:#d5e3e1;
+  --accent:#0e7c86; --accent-ink:#ffffff; --warn:#b5651d; --soft:#e3f1ef;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1a1c; --surface:#122629; --ink:#e3f3f1; --muted:#8fb0ad; --line:#24403f;
+    --accent:#3cc3cf; --accent-ink:#06191b; --warn:#e8a15a; --soft:#173436; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1a1c; --surface:#122629; --ink:#e3f3f1; --muted:#8fb0ad; --line:#24403f;
+  --accent:#3cc3cf; --accent-ink:#06191b; --warn:#e8a15a; --soft:#173436; color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6;padding-bottom:84px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:880px;margin:0 auto;padding:16px 20px 8px}
+header.top h1{font-size:1.25rem;margin:0;letter-spacing:.04em}
+header.top small{color:var(--muted);display:block;font-weight:400;font-size:.8rem}
+.icon-btn{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+main{max-width:880px;margin:0 auto;padding:0 20px}
+.view{display:none}.view.active{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.ocean{border-radius:18px;overflow:hidden;border:1px solid var(--line);position:relative}
+.ocean svg{display:block;width:100%;height:auto}
+.level{position:absolute;left:12px;bottom:12px;background:rgba(6,25,27,.72);color:#fff;border-radius:999px;padding:4px 14px;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{padding:14px}
+.stat b{display:block;font-size:1.7rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.85rem}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .5s}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:400}
+h2{font-size:1.15rem;margin:20px 0 4px}
+p.hint{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.actions{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:640px){.actions{grid-template-columns:1fr 1fr}}
+.act{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.act[hidden]{display:none}
+.act .emoji{font-size:1.6rem;width:2.2rem;text-align:center}
+.act .name{flex:1;font-weight:700}
+.act .name small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.3rem;cursor:pointer}
+.stepper button.plus{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stepper output{min-width:1.6rem;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist li:last-child{border:0}
+.hist span{color:var(--muted);font-size:.9rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.demo-banner{display:none;background:var(--soft);border:1px dashed var(--accent);border-radius:12px;padding:8px 14px;margin:8px 0;font-size:.9rem}
+body.demo .demo-banner{display:block}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav.tabs a{flex:1;max-width:200px;text-align:center;padding:8px 2px;border-radius:12px;color:var(--muted);text-decoration:none;font-size:.8rem}
+nav.tabs a b{display:block;font-size:1.2rem;font-weight:400}
+nav.tabs a.on{background:var(--soft);color:var(--accent);font-weight:700}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:9;font-size:.9rem}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.badges{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.badges{grid-template-columns:repeat(3,1fr)}}
+.badge{padding:14px;text-align:center}
+.badge .em{font-size:2rem;display:block}
+.badge.lock{opacity:.45;filter:grayscale(1)}
+.badge small{display:block;color:var(--muted);font-size:.8rem}
+.badge em{font-style:normal;color:var(--accent);font-size:.75rem}
+table.t{width:100%;border-collapse:collapse;font-size:.9rem}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.datebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.datebar input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.about p,.about li{margin:.3em 0}
+footer{max-width:880px;margin:28px auto 0;padding:0 20px;color:var(--muted);font-size:.8rem}
+footer a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.swim{animation:swim 5s ease-in-out infinite;transform-box:fill-box}
+.flip{animation:flip 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.drift{animation:drift 7s ease-in-out infinite;transform-box:fill-box}
+@keyframes swim{0%,100%{transform:translate(0,0)}50%{transform:translate(14px,-8px)}}
+@keyframes flip{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media (prefers-reduced-motion: reduce){.swim,.flip,.drift{animation:none}.bar i,.toast{transition:none}}
+mark.todo{background:#fff2a8;color:#5a4300;padding:0 .25em;border-radius:3px}
+.t td:first-child{white-space:nowrap}
+.linklist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.linklist li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.linklist b{min-width:5.5em}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal[hidden]{display:none}
+.modal .card{max-width:380px;width:100%;text-align:center}
+.modal .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.modal .grid3 b{display:block;font-size:1.5rem;color:var(--accent)}
+.modal .grid3 span{font-size:.8rem;color:var(--muted)}
+.heat-legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:.75rem;color:var(--muted);margin-top:6px}
+.heat-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* ===== 美化：漸層、陰影、進場與互動動畫 ===== */
+body{background:radial-gradient(900px 420px at 50% -8%,color-mix(in srgb,var(--accent) 24%,transparent),transparent),var(--bg);background-attachment:fixed}
+header.top h1{background:linear-gradient(90deg,var(--accent),#7be0a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{border-radius:18px;box-shadow:0 8px 26px -14px rgba(0,40,50,.45);transition:transform .25s,box-shadow .25s}
+.stat:hover,.badge:hover{transform:translateY(-3px);box-shadow:0 14px 30px -14px rgba(0,40,50,.5)}
+.stat b{background:linear-gradient(135deg,var(--ink),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#7be0a8));box-shadow:0 10px 20px -10px var(--accent);transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}.btn:active,.stepper button:active{transform:scale(.93)}
+.btn.ghost{background:transparent;box-shadow:none}
+.bar i{background:linear-gradient(90deg,var(--accent),#7be0a8)}
+nav.tabs{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--surface) 80%,transparent)}
+nav.tabs a{transition:background .25s,color .25s,transform .25s}nav.tabs a.on{transform:translateY(-3px)}
+.view.active>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.view.active>*:nth-child(2){animation-delay:.05s}.view.active>*:nth-child(3){animation-delay:.1s}.view.active>*:nth-child(4){animation-delay:.15s}
+.view.active>*:nth-child(5){animation-delay:.2s}.view.active>*:nth-child(6){animation-delay:.25s}.view.active>*:nth-child(n+7){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.weekly,.tip{margin-bottom:12px}
+.weekly b{display:block}.equiv{margin:-4px 2px 12px;font-size:.88rem}
+.tip{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.tip p{flex:1;margin:0;min-width:180px}.tipicon{font-size:1.6rem;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-8deg)}}
+.combo{width:100%;margin-bottom:14px}
+.confetti{position:fixed;top:-30px;z-index:30;pointer-events:none;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(360deg);opacity:.2}}
+.floatplus{position:fixed;z-index:30;pointer-events:none;font-weight:700;color:var(--accent);animation:floatup .9s ease-out forwards}
+@keyframes floatup{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-48px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== 擴充版：日曆、知識測驗、每日任務 ===== */
+.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-grid .weekday{text-align:center;color:var(--muted);font-size:.78rem;padding:5px 0}
+.calendar-day{min-height:54px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.calendar-day small{font-size:.68rem;color:var(--muted)}.calendar-day.has-data{background:var(--soft);border-color:var(--accent)}
+.calendar-day.today{outline:2px solid var(--accent);outline-offset:1px}.calendar-day:disabled{opacity:.3;cursor:default}
+.quiz-option{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.quiz-option.correct{border-color:#26834a;background:#e3f5e8;color:#155b30}.quiz-option.wrong{border-color:#bd5148;background:#fae9e7;color:#8c2d27}
+.quiz-option:disabled{cursor:default}.quiz-feedback{padding:12px;border-radius:10px;background:var(--soft);margin:12px 0}
+.mission{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mission .mission-copy{flex:1;min-width:180px}.mission .mission-copy small{display:block;color:var(--muted)}
+@media(max-width:440px){nav.tabs{gap:1px;padding-left:3px;padding-right:3px}nav.tabs a{font-size:.68rem;padding:7px 0}nav.tabs a b{font-size:1.05rem}.calendar-day{min-height:45px;font-size:.85rem}}
+/* ===== 改善版：個人目標、搜尋、課程展示 ===== */
+.personal-goal{margin:14px 0}
+.goal-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.goal-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+.goal-controls label{font-size:.9rem;color:var(--muted)}
+.goal-controls input,.action-search input{min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);color:var(--ink);font:inherit}
+.goal-controls input{width:100px}
+.action-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:.92rem}
+.action-search input{flex:1;min-width:190px}
+.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.learning-grid article{padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.learning-grid p{font-size:.88rem;color:var(--muted);margin:7px 0 0}
+@media(max-width:560px){.learning-grid{grid-template-columns:1fr}.goal-controls{align-items:stretch}.goal-controls .btn{flex:1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>外帶減塑挑戰<small>不知道取什麼 · 環保與永續消費指南</small></h1>
+  <button class="icon-btn" id="themeBtn" aria-label="切換深淺色模式">◐ 主題</button>
+</header>
+
+<main>
+  <div class="demo-banner" role="status">目前是 Demo 測試模式：資料為範例，不會影響你的真實紀錄。</div>
+
+  <!-- 首頁 -->
+  <section class="view active" id="view-home" aria-label="首頁">
+    <div class="ocean">
+      <div id="ocean"></div>
+      <div class="level" id="levelTag"></div>
+    </div>
+    <div class="stats">
+      <div class="card stat"><b id="sTotal">0</b><span>累積減塑件數</span></div>
+      <div class="card stat"><b id="sWeight">0</b><span>減少塑膠（公克）</span></div>
+      <div class="card stat"><b id="sStreak">0</b><span>連續減塑天數</span></div>
+      <div class="card stat"><b id="sYear">0</b><span>年度預估（公斤）</span></div>
+    </div>
+    <p class="hint equiv" id="equiv"></p>
+    <div class="card weekly"><b id="wkTitle"></b><div class="bar"><i id="wkBar" style="width:0"></i></div><span class="hint" id="wkSub" style="font-size:.85rem;color:var(--muted)"></span></div>
+    <div class="card tip"><span class="tipicon" aria-hidden="true">💡</span><p id="tipText"></p><button class="btn ghost" id="tipBtn" type="button">換一則</button></div>
+    <div class="card mission"><span class="tipicon" aria-hidden="true">🎯</span><div class="mission-copy"><b id="dailyMissionTitle">今日小任務</b><small id="dailyMissionText">完成一項減塑行動</small><div class="bar"><i id="dailyMissionBar" style="width:0"></i></div></div><button class="btn" id="dailyMissionBtn" type="button">接受任務</button></div>
+    <div class="card personal-goal">
+      <div class="goal-heading"><b>🎯 我的每週減塑目標</b><span class="hint">可自行調整</span></div>
+      <div class="goal-controls">
+        <label for="weeklyGoalInput">每週目標（件）</label>
+        <input id="weeklyGoalInput" type="number" min="1" max="500" step="1" value="20">
+        <button class="btn" id="saveWeeklyGoal" type="button">儲存目標</button>
+      </div>
+      <div class="bar"><i id="personalGoalBar" style="width:0"></i></div>
+      <span class="hint" id="personalGoalText"></span>
+    </div>
+    <div class="card">
+      <b id="goalText"></b>
+      <div class="bar"><i id="goalBar" style="width:0"></i></div>
+      <span class="hint" id="goalSub" style="color:var(--muted);font-size:.85rem"></span>
+    </div>
+    <div class="row"><a class="btn" href="#record" style="text-decoration:none">記錄今天的減塑行動</a></div>
+  </section>
+
+  <!-- 今日記錄 -->
+  <section class="view" id="view-record" aria-label="今日記錄">
+    <h2>今天做了哪些減塑行動？</h2>
+    <div class="datebar"><label for="dateSel">記錄日期</label><input type="date" id="dateSel"><button class="btn ghost" id="todayBtn" type="button">回到今天</button></div>
+    <p class="hint" id="todayLabel"></p>
+    <button class="btn combo" id="comboBtn" type="button">🎒 外帶三件組：杯＋餐具＋不用袋，一鍵記錄</button>
+    <label class="action-search" for="actionSearch">🔎 搜尋減塑行動
+      <input id="actionSearch" type="search" placeholder="例如：飲料杯、餐具、購物袋">
+    </label>
+    <div class="actions" id="actions"></div>
+    <div class="card" style="margin-top:14px">這天共 <b id="todayCount">0</b> 件，約減少 <b id="todayWeight">0</b> 公克塑膠。</div>
+  </section>
+
+  <!-- 結果與歷史 -->
+  <section class="view" id="view-stats" aria-label="結果與歷史統計">
+    <h2>最近 7 天</h2>
+    <p class="hint">每天減少的塑膠重量（公克）</p>
+    <div class="card"><div id="chart"></div></div>
+    <h2>本月成果總覽</h2>
+    <div class="stats" id="monthlySummary">
+      <div class="card stat"><b id="monthCount">0</b><span>本月減塑件數</span></div>
+      <div class="card stat"><b id="monthWeight">0</b><span>本月減塑重量（g）</span></div>
+      <div class="card stat"><b id="monthDays">0</b><span>本月行動天數</span></div>
+      <div class="card stat"><b id="monthAverage">0</b><span>每日平均（件）</span></div>
+    </div>
+    <p class="hint" id="monthBest"></p>
+    <h2>最近 12 週活躍度</h2>
+    <div class="card"><div id="heat"></div>
+      <div class="heat-legend">少<i style="background:var(--soft)"></i><i style="background:var(--accent);opacity:.35"></i><i style="background:var(--accent);opacity:.65"></i><i style="background:var(--accent)"></i>多</div></div>
+    <h2>各項行動累計</h2>
+    <div class="card"><ul class="hist" id="byAction"></ul></div>
+    <h2>歷史紀錄</h2>
+    <div class="card"><ul class="hist" id="history"></ul></div>
+    <div class="row">
+      <button class="btn ghost" id="demoBtn">開啟 Demo 測試模式</button>
+      <button class="btn ghost" id="shareBtn">複製成果文字</button>
+      <button class="btn ghost" id="linkBtn">複製統計分享連結</button>
+      <button class="btn ghost" id="exportBtn">匯出 JSON 備份</button>
+      <button class="btn ghost" id="csvBtn">下載 CSV 報表</button>
+      <button class="btn ghost" id="importBtn">匯入資料</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <button class="btn ghost" id="resetBtn">清除目前資料</button>
+    </div>
+  </section>
+
+  <!-- 日曆 -->
+  <section class="view" id="view-calendar" aria-label="減塑日曆">
+    <h2>減塑行動日曆</h2>
+    <p class="hint">點選日期即可查看或補記當天的減塑行動。</p>
+    <div class="card">
+      <div class="calendar-head"><button class="btn ghost" id="prevMonth" type="button">← 上個月</button><b id="calendarTitle"></b><button class="btn ghost" id="nextMonth" type="button">下個月 →</button></div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <p class="hint" style="margin:12px 0 0">有底色代表當天有減塑紀錄；外框代表今天。</p>
+    </div>
+    <div class="card"><b>📌 小提醒</b><p class="hint" style="margin:5px 0 0">養成習慣比追求一次做很多更重要。可以先從每週固定幾天自備環保用品開始。</p></div>
+  </section>
+
+  <!-- 知識測驗 -->
+  <section class="view" id="view-knowledge" aria-label="減塑知識測驗">
+    <h2>減塑知識小教室</h2>
+    <p class="hint">用 5 題小測驗檢查你對一次性塑膠與減量行動的了解。</p>
+    <div class="card">
+      <div class="goal-heading"><b id="quizProgress">第 1 / 5 題</b><span id="quizScore" class="hint">目前答對 0 題</span></div>
+      <div class="bar"><i id="quizBar" style="width:20%"></i></div>
+      <h2 id="quizQuestion" style="margin-top:16px">準備開始</h2>
+      <div id="quizOptions"></div>
+      <div id="quizFeedback" class="quiz-feedback" hidden></div>
+      <div class="row"><button class="btn" id="quizNext" type="button" disabled>下一題</button><button class="btn ghost" id="quizRestart" type="button">重新測驗</button></div>
+    </div>
+    <div class="card"><b>🌏 為什麼要減塑？</b><p class="hint" style="margin:5px 0 0">減少不必要的一次性用品，可以從源頭降低資源消耗與廢棄物。最容易開始的方法，就是自備可重複使用的杯子、餐具和購物袋。</p></div>
+  </section>
+
+  <!-- 成就 -->
+  <section class="view" id="view-badges" aria-label="成就徽章">
+    <h2>成就徽章</h2>
+    <p class="hint" id="badgeSum"></p>
+    <div class="badges" id="badgeList"></div>
+  </section>
+
+  <!-- 關於 -->
+  <section class="view about" id="view-about" aria-label="關於專題">
+    <h2>為什麼做這個網頁？</h2>
+    <div class="card">
+      <p>少用一個塑膠袋、自備一個杯子，影響很難直接看見。本專題把抽象的減塑數量變成清澈的海洋和會笑的海龜，讓每一次記錄立刻有回饋。</p>
+      <p><b>SDG 12 負責任的消費與生產：</b>從源頭減少一次性塑膠，並用數據提升永續生活的意識。</p>
+    </div>
+    <h2>怎麼用</h2>
+    <div class="card"><ol style="margin:0;padding-left:1.2em">
+      <li>到「今日記錄」，每做一項減塑行動就按一次「＋」。</li>
+      <li>回「海洋」看水色變清、垃圾變少。</li>
+      <li>到「成就」解鎖徽章，讓海洋生物搬進來。</li>
+      <li>漏記了？在「今日記錄」換日期補記。</li></ol></div>
+    <h2>團隊：不知道取什麼</h2>
+    <div class="card" style="overflow-x:auto"><table class="t">
+      <tr><th>職稱</th><th>姓名</th><th>學號</th><th>負責項目</th></tr>
+      <tr><td>隊長</td><td style="white-space:nowrap">關亮</td><td>1411435045</td><td>專案架構、JavaScript 邏輯與 localStorage（與葉士銘共同）；RWD 排版、Figma 原型、SVG 海洋繪製</td></tr>
+      <tr><td>組員</td><td style="white-space:nowrap">葉士銘</td><td>1411435025</td><td>專案架構、JavaScript 邏輯與 localStorage（與關亮共同）；HTML5 頁面結構、CSS 樣式與深色模式</td></tr>
+      <tr><td>組員</td><td style="white-space:nowrap">郭柏君</td><td>1411435036</td><td>SDG 12 資料蒐集、減塑重量參數設定、報告與文案</td></tr></table>
+      <p style="color:var(--muted);font-size:.85rem">國立臺中科技大學 人工智慧應用工程學士學位學程｜網頁前端程式設計期末專題</p></div>
+    <h2>設計稿與原始碼</h2>
+    <div class="card"><ul class="linklist">
+      <li><b>Figma 設計稿</b><mark class="todo">貼上 Figma 分享連結</mark></li>
+      <li><b>GitHub 原始碼</b><mark class="todo">貼上 GitHub repo 網址</mark></li>
+      <li><b>線上 Demo</b><mark class="todo">貼上 GitHub Pages 網址</mark></li>
+      <li><b>Vue.js 延伸版</b><a href="vue-record.html">用 Vue 改寫的「今日記錄」頁</a></li></ul></div>
+    <h2>前端課程單元應用</h2>
+    <div class="card learning-grid">
+      <article><b>🎨 CSS 網頁樣式</b><p>使用 CSS Variables 管理主題色，透過 Flexbox 與 Grid 排版，並以 media query 支援手機、平板及桌面。卡片、按鈕使用 hover、transition 與動畫。</p></article>
+      <article><b>🧭 UI／UX 與 Figma</b><p>先規劃資訊層級與操作流程，再統一按鈕、卡片、色彩及字體等設計元件；底部導覽讓主要任務容易找到。</p></article>
+      <article><b>⚙️ JavaScript</b><p>以事件監聽處理記錄，使用陣列與物件整理資料、localStorage 儲存進度，並即時更新統計圖表及海洋 SVG。</p></article>
+      <article><b>🌿 Vue.js 延伸方向</b><p>可將導覽列、行動卡片、統計卡片拆成 Vue Components，透過 ref、computed、v-for 與元件事件管理狀態。</p></article>
+      <article><b>🐙 Git／GitHub</b><p>建議以 Git 保存每次修改，使用 feature 分支開發，透過 Pull Request 合併，最後可用 GitHub Pages 發佈靜態網站。</p></article>
+      <article><b>🗓️ 日期與資料視覺化</b><p>使用 JavaScript Date 物件產生月曆，將每日紀錄轉成日曆格與月統計，讓使用者更容易觀察習慣變化。</p></article>
+      <article><b>🧩 互動測驗與事件處理</b><p>透過事件監聽、條件判斷與狀態變數製作知識測驗，提供即時答案回饋、分數統計與重新測驗。</p></article>
+    </div>
+    <h2>使用技術</h2>
+    <div class="card" style="overflow-x:auto"><table class="t">
+      <tr><td>HTML5</td><td>單頁面應用（SPA）視圖與語意化標籤</td></tr>
+      <tr><td>CSS3</td><td>Flexbox／Grid／CSS Variables，響應式與深色模式</td></tr>
+      <tr><td>JavaScript ES6+</td><td>DOM 事件、localStorage、動態 SVG 運算</td></tr>
+      <tr><td>Figma</td><td>UI 排版與視覺規劃</td></tr>
+      <tr><td>Vue.js 3</td><td>延伸版記錄頁：v-for、v-model、computed、ref／reactive（與本頁共用 localStorage）</td></tr>
+      <tr><td>Git／GitHub</td><td>版本控管、分支協作、GitHub Pages 線上展示</td></tr>
+      <tr><td>JavaScript Date API</td><td>月曆產生、日期計算、每日任務</td></tr>
+      <tr><td>DOM 與事件監聽</td><td>測驗互動、即時回饋、資料視覺化</td></tr></table></div>
+  </section>
+</main>
+
+<footer>
+  重量為一般外帶用品的估計值，僅供意識推廣參考。對應 SDG 12 負責任的消費與生產。
+  資料只存在你的瀏覽器（localStorage），不需註冊。
+  參考：<a href="https://sdgs.un.org/goals/goal12" target="_blank" rel="noopener">UN SDG 12</a>、
+  <a href="https://greenlifestyle.moenv.gov.tw/" target="_blank" rel="noopener">環境部淨零綠生活</a>
+</footer>
+
+<nav class="tabs" aria-label="主要選單">
+  <a href="#home" data-v="home"><b>🌊</b>海洋</a>
+  <a href="#record" data-v="record"><b>✍️</b>今日記錄</a>
+  <a href="#stats" data-v="stats"><b>📊</b>統計</a>
+  <a href="#calendar" data-v="calendar"><b>🗓️</b>日曆</a>
+  <a href="#knowledge" data-v="knowledge"><b>🧠</b>知識</a>
+  <a href="#badges" data-v="badges"><b>🏅</b>成就</a>
+  <a href="#about" data-v="about"><b>ℹ️</b>關於</a>
+</nav>
+<div class="modal" id="shareModal" hidden role="dialog" aria-modal="true" aria-labelledby="smTitle">
+  <div class="card">
+    <h2 id="smTitle" style="margin:0 0 4px">朋友的減塑成果</h2>
+    <p class="hint" id="smLevel" style="margin:0"></p>
+    <div class="grid3"><div><b id="smC">0</b><span>減塑件數</span></div><div><b id="smW">0</b><span>少用塑膠（g）</span></div><div><b id="smS">0</b><span>連續天數</span></div></div>
+    <button class="btn" id="smClose" type="button">我也要挑戰</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+const ACTIONS=[
+  {id:'cup',   e:'🥤',n:'自備飲料杯',  g:12},
+  {id:'cutlery',e:'🍴',n:'自備餐具',    g:8},
+  {id:'bag',   e:'🛍️',n:'拒絕塑膠袋',  g:6},
+  {id:'straw', e:'🥢',n:'不用吸管',    g:1},
+  {id:'box',   e:'🍱',n:'自備餐盒',    g:25},
+  {id:'bottle',e:'🚰',n:'自備水壺',    g:15},
+  {id:'tote',  e:'👜',n:'自備購物袋',  g:6},
+  {id:'lid',   e:'☕',n:'不用杯蓋',    g:2},
+  {id:'pack',  e:'📦',n:'拒絕免洗餐具包',g:5},
+  {id:'tissue',e:'🧻',n:'自備手帕／不拿濕紙巾',g:3},
+  {id:'refill',e:'🧴',n:'選擇補充包／補充站',g:8},
+  {id:'loose',e:'🥬',n:'選購散裝蔬果',g:4},
+  {id:'reuse',e:'♻️',n:'重複使用包裝容器',g:5},
+  {id:'straw_reuse',e:'🥤',n:'自備環保吸管',g:1},
+  {id:'bulk',e:'🛒',n:'選擇大包裝減少小包裝',g:6},
+  {id:'no_sachet',e:'🧂',n:'拒絕不必要的醬料包',g:2},
+  {id:'takeaway_box',e:'🥡',n:'外帶自備可重複餐盒',g:20},
+  {id:'repair',e:'🪡',n:'修補物品而非立即購買新品',g:10},
+  {id:'secondhand',e:'👕',n:'選擇二手或循環用品',g:12}
+];
+const GOAL=100;
+const WEEKLY_GOAL_KEY='plastic-weekly-goal';
+let weeklyGoal=20;
+try{weeklyGoal=Math.min(500,Math.max(1,Number(localStorage.getItem(WEEKLY_GOAL_KEY))||20))}catch(e){}
+const LEVELS=[[0,'污濁海域'],[10,'混濁海域'],[30,'微濁海域'],[60,'清澈海域'],[100,'湛藍海洋']];
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>key(new Date());
+let cur=today();
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+
+let demo=false;
+try{demo=localStorage.getItem('plastic-demo-on')==='1'}catch(e){}
+const storeKey=()=>demo?'plastic-demo-data':'plastic-data';
+let data={};
+function load(){
+  try{data=JSON.parse(localStorage.getItem(storeKey())||'{}')||{}}catch(e){data={}}
+  if(demo&&!Object.keys(data).length){data=makeDemo();save()}
+  loadBadges();
+}
+const bKey=()=>'plastic-badges-'+(demo?'d':'r');
+let unlocked=new Set();
+const BADGES=[
+ {id:'first',e:'🌱',n:'第一步',d:'完成第 1 次減塑',ok:x=>x.c>=1},
+ {id:'fish',e:'🐟',n:'小魚報到',d:'累積 10 件',ok:x=>x.c>=10,sea:'小魚'},
+ {id:'s3',e:'🔥',n:'三日連續',d:'連續 3 天有記錄',ok:x=>x.s>=3},
+ {id:'crab',e:'🦀',n:'海灘小蟹',d:'累積 30 件',ok:x=>x.c>=30,sea:'螃蟹'},
+ {id:'all',e:'🎯',n:'十項全能',d:'10 種行動都做過',ok:x=>x.types>=10},
+ {id:'s7',e:'🏅',n:'七日達人',d:'連續 7 天有記錄',ok:x=>x.s>=7},
+ {id:'jelly',e:'🪼',n:'水母漫舞',d:'累積 60 件',ok:x=>x.c>=60,sea:'水母'},
+ {id:'kg',e:'⚖️',n:'一公斤',d:'累計減少 1000 公克塑膠',ok:x=>x.w>=1000},
+ {id:'star',e:'⭐',n:'湛藍海洋',d:'累積 100 件',ok:x=>x.c>=100,sea:'海星'}
+];
+function ctx(){const t=totals();const u={};Object.values(data).forEach(d=>Object.keys(d).forEach(k=>{if(d[k]>0)u[k]=1}));return{c:t.c,w:t.w,s:streak(),types:Object.keys(u).length}}
+function saveBadges(){try{localStorage.setItem(bKey(),JSON.stringify([...unlocked]))}catch(e){}}
+function loadBadges(){try{unlocked=new Set(JSON.parse(localStorage.getItem(bKey())||'[]'))}catch(e){unlocked=new Set()}checkBadges(false)}
+function checkBadges(announce){
+  const x=ctx();const fresh=BADGES.filter(b=>!unlocked.has(b.id)&&b.ok(x));
+  fresh.forEach(b=>unlocked.add(b.id));
+  if(fresh.length){saveBadges();if(announce)confetti(26);if(announce)setTimeout(()=>toast('🎉 解鎖徽章：'+fresh[0].n+(fresh[0].sea?'（'+fresh[0].sea+'搬進海裡了）':'')),1700)}
+}
+function creatures(){
+  let o='';
+  if(unlocked.has('fish'))o+='<g class="swim" style="animation-duration:6s"><g transform="translate(90 70)"><ellipse rx="14" ry="8" fill="#f2a43a"/><path d="M12 0 L24 -8 L24 8Z" fill="#f2a43a"/><circle cx="-6" cy="-2" r="2" fill="#10261a"/></g></g>';
+  if(unlocked.has('jelly'))o+='<g class="drift"><g transform="translate(335 60)"><path d="M-14 0 A14 12 0 0 1 14 0Z" fill="#e7a6ff" opacity=".85"/><path d="M-8 0 v14 M0 0 v18 M8 0 v14" stroke="#e7a6ff" stroke-width="2" fill="none" opacity=".85"/></g></g>';
+  if(unlocked.has('crab'))o+='<g transform="translate(300 240)"><ellipse rx="13" ry="8" fill="#e0573b"/><circle cx="-15" cy="-8" r="4" fill="#e0573b"/><circle cx="15" cy="-8" r="4" fill="#e0573b"/><circle cx="-4" cy="-8" r="1.8" fill="#10261a"/><circle cx="4" cy="-8" r="1.8" fill="#10261a"/></g>';
+  if(unlocked.has('star'))o+='<path transform="translate(70 244) scale(1.3)" d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3Z" fill="#ffb347"/>';
+  return o;
+}
+function renderBadges(){
+  $('#badgeSum').textContent=`已解鎖 ${unlocked.size} / ${BADGES.length}。標示「海」的徽章會讓海洋生物搬進首頁。`;
+  $('#badgeList').innerHTML=BADGES.map(b=>`<div class="card badge ${unlocked.has(b.id)?'':'lock'}"><span class="em">${unlocked.has(b.id)?b.e:'🔒'}</span><b>${b.n}</b><small>${b.d}</small>${b.sea?'<em>海・解鎖'+b.sea+'</em>':''}</div>`).join('');
+}
+function save(){try{localStorage.setItem(storeKey(),JSON.stringify(data))}catch(e){}}
+function makeDemo(){
+  const out={};let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let i=1;i<=18;i++){
+    if(i===9)continue;
+    const day={};
+    ACTIONS.forEach(a=>{if(rnd()<.4)day[a.id]=1+Math.floor(rnd()*2)});
+    if(Object.keys(day).length)out[key(addDays(new Date(),-i))]=day;
+  }
+  out[today()]={cup:1,cutlery:1,bag:1};
+  return out;
+}
+const dayCount=d=>Object.values(d||{}).reduce((s,n)=>s+n,0);
+const dayWeight=d=>ACTIONS.reduce((s,a)=>s+(d&&d[a.id]||0)*a.g,0);
+function totals(){
+  let c=0,w=0;Object.values(data).forEach(d=>{c+=dayCount(d);w+=dayWeight(d)});return{c,w};
+}
+function streak(){
+  let d=new Date();
+  if(!dayCount(data[key(d)]))d=addDays(d,-1);
+  let n=0;while(dayCount(data[key(d)])>0){n++;d=addDays(d,-1)}
+  return n;
+}
+function yearEstimate(){
+  const days=Object.keys(data).filter(k=>dayCount(data[k])>0).sort();
+  if(!days.length)return 0;
+  const span=Math.max(1,Math.round((new Date()-new Date(days[0]+'T00:00:00'))/864e5)+1);
+  return totals().w/span*365/1000;
+}
+
+/* ---------- SVG ocean ---------- */
+const TRASH=[ [50,80,'bag'],[120,150,'bottle'],[200,95,'cup'],[280,160,'bag'],[340,90,'bottle'],[90,190,'cup'],
+  [240,205,'bottle'],[320,200,'bag'],[160,60,'cup'],[30,150,'bottle'],[370,140,'cup'],[200,150,'bag'],[130,100,'bag'],[290,70,'cup'] ];
+function trashSvg(x,y,t,i){
+  const g=(c)=>`<g class="drift" style="animation-delay:${-i*.7}s" transform="translate(${x} ${y}) rotate(${(i*37)%60-30})">${c}</g>`;
+  if(t==='bag')return g('<path d="M-12 -10 L12 -10 L9 14 L-9 14Z" fill="#e8ecee" opacity=".8"/><path d="M-6 -10 Q0 -22 6 -10" fill="none" stroke="#e8ecee" stroke-width="2" opacity=".8"/>');
+  if(t==='bottle')return g('<rect x="-6" y="-12" width="12" height="26" rx="4" fill="#9fd3e6" opacity=".75"/><rect x="-3" y="-17" width="6" height="6" fill="#d94f4f"/>');
+  return g('<path d="M-9 -8 L9 -8 L6 12 L-6 12Z" fill="#f0e3c4" opacity=".85"/><rect x="-10" y="-11" width="20" height="3" fill="#c0392b"/>');
+}
+function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
+function drawOcean(){
+  const p=Math.min(1,totals().c/GOAL);
+  const top=mix([112,112,70],[70,200,220],p), bot=mix([60,64,40],[10,80,130],p);
+  const n=Math.round(TRASH.length*(1-p));
+  const haze=(.45*(1-p)).toFixed(2);
+  const happy=p>=.3;
+  let bubbles='';
+  for(let i=0;i<8;i++)bubbles+=`<circle cx="${40+i*48}" cy="${230-(i*29)%150}" r="${2+i%3}" fill="#fff" opacity="${(.15+p*.3).toFixed(2)}"/>`;
+  let rays='';
+  if(p>.3)for(let i=0;i<4;i++)rays+=`<path d="M${60+i*90} 0 L${100+i*90} 0 L${60+i*90} 220Z" fill="#fff" opacity="${(p*.12).toFixed(2)}"/>`;
+  $('#ocean').innerHTML=`
+  <svg viewBox="0 0 400 260" role="img" aria-label="海洋畫面：目前有 ${n} 件海中垃圾">
+    <defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgb(${top})"/><stop offset="1" stop-color="rgb(${bot})"/></linearGradient></defs>
+    <rect width="400" height="260" fill="url(#w)"/>
+    ${rays}${bubbles}
+    <path d="M0 238 Q60 224 120 238 T240 236 T400 232 L400 260 L0 260Z" fill="#cdb98a"/>
+    <path d="M30 250 q4 -26 -6 -40 M34 250 q8 -22 10 -36 M360 250 q-4 -30 6 -44" stroke="rgb(${mix([120,110,60],[60,170,110],p)})" stroke-width="5" fill="none" stroke-linecap="round"/>
+    ${TRASH.slice(0,n).map((t,i)=>trashSvg(t[0],t[1],t[2],i)).join('')}
+    <g class="swim" style="animation-duration:${happy?5:9}s">
+      <g transform="translate(200 120)">
+        <ellipse class="flip" cx="-22" cy="16" rx="16" ry="6" fill="#4f9d6b"/>
+        <ellipse class="flip" cx="22" cy="16" rx="16" ry="6" fill="#4f9d6b" style="animation-delay:-.7s"/>
+        <ellipse cx="0" cy="0" rx="38" ry="26" fill="#3f8a57"/>
+        <path d="M-18 -14 L0 -20 L18 -14 L24 0 L18 14 L0 20 L-18 14 L-24 0Z" fill="#6fbf84" opacity=".75"/>
+        <path d="M-24 0 H24 M0 -20 V20" stroke="#2c6b41" stroke-width="2"/>
+        <circle cx="50" cy="-4" r="13" fill="#5fae78"/>
+        <circle cx="54" cy="-7" r="2.6" fill="#10261a"/>
+        ${happy?'<path d="M47 0 Q54 6 59 0" stroke="#10261a" stroke-width="2" fill="none" stroke-linecap="round"/>':'<path d="M47 3 Q53 -1 59 3" stroke="#10261a" stroke-width="2" fill="none" stroke-linecap="round"/>'}
+        <ellipse cx="-38" cy="2" rx="8" ry="3.5" fill="#4f9d6b"/>
+      </g>
+    </g>
+    ${creatures()}
+    <rect width="400" height="260" fill="#6b6a3d" opacity="${haze}"/>
+  </svg>`;
+  let lv=LEVELS[0][1];LEVELS.forEach(l=>{if(totals().c>=l[0])lv=l[1]});
+  $('#levelTag').textContent=lv+'・海中垃圾 '+n+' 件';
+}
+
+/* ---------- render ---------- */
+function renderHome(){
+  const t=totals();
+  $('#sTotal').textContent=t.c;
+  $('#sWeight').textContent=t.w;
+  $('#sStreak').textContent=streak();
+  $('#sYear').textContent=yearEstimate().toFixed(1);
+  const left=Math.max(0,GOAL-t.c);
+  $('#goalText').textContent=left?`距離湛藍海洋還差 ${left} 件`:'海洋完全清澈了！';
+  $('#goalBar').style.width=Math.min(100,t.c/GOAL*100)+'%';
+  $('#goalSub').textContent=`目標 ${GOAL} 件｜已完成 ${t.c} 件`;
+  drawOcean();
+}
+function buildActions(){
+  $('#actions').innerHTML=ACTIONS.map(a=>`
+    <div class="card act" data-id="${a.id}">
+      <span class="emoji" aria-hidden="true">${a.e}</span>
+      <span class="name">${a.n}<small>每次約少 ${a.g} 公克塑膠</small></span>
+      <span class="stepper">
+        <button type="button" data-d="-1" aria-label="減少一次${a.n}">−</button>
+        <output aria-live="polite">0</output>
+        <button type="button" class="plus" data-d="1" aria-label="增加一次${a.n}">＋</button>
+      </span>
+    </div>`).join('');
+}
+function renderRecord(){
+  const d=data[cur]||{};
+  document.querySelectorAll('.act').forEach(el=>{el.querySelector('output').textContent=d[el.dataset.id]||0});
+  $('#todayCount').textContent=dayCount(d);
+  $('#todayWeight').textContent=dayWeight(d);
+  const dt=new Date(cur+'T00:00:00');
+  $('#dateSel').value=cur;$('#dateSel').max=today();
+  $('#todayLabel').textContent=`${dt.getFullYear()} 年 ${dt.getMonth()+1} 月 ${dt.getDate()} 日${cur===today()?'（今天）':'（補記）'}｜點「＋」即完成記錄`;
+}
+function renderStats(){
+  const days=[];for(let i=6;i>=0;i--)days.push(addDays(new Date(),-i));
+  const vals=days.map(d=>dayWeight(data[key(d)]));
+  const max=Math.max(20,...vals);
+  const W=560,H=200,bw=48,gap=(W-bw*7)/8;
+  $('#chart').innerHTML=`<svg viewBox="0 -22 ${W} ${H+52}" style="width:100%;height:auto" role="img" aria-label="最近七天減塑重量長條圖">`+
+    vals.map((v,i)=>{
+      const h=v/max*H,x=gap+i*(bw+gap);
+      return `<rect x="${x}" y="${H-h}" width="${bw}" height="${h}" rx="6" fill="var(--accent)" opacity="${v?1:.15}"/>
+      <text x="${x+bw/2}" y="${H-h-6}" text-anchor="middle" font-size="13" fill="var(--ink)">${v||''}</text>
+      <text x="${x+bw/2}" y="${H+20}" text-anchor="middle" font-size="13" fill="var(--muted)">${days[i].getMonth()+1}/${days[i].getDate()}</text>`;
+    }).join('')+`<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)"/></svg>`;
+  const sum={};ACTIONS.forEach(a=>sum[a.id]=0);
+  Object.values(data).forEach(d=>ACTIONS.forEach(a=>sum[a.id]+=d[a.id]||0));
+  $('#byAction').innerHTML=ACTIONS.map(a=>`<li><b>${a.e} ${a.n}</b><span>${sum[a.id]} 次・${sum[a.id]*a.g} g</span></li>`).join('');
+  const keys=Object.keys(data).filter(k=>dayCount(data[k])).sort().reverse();
+  $('#history').innerHTML=keys.length?keys.slice(0,30).map(k=>`<li><b>${k}</b><span>${dayCount(data[k])} 件・${dayWeight(data[k])} g</span></li>`).join('')
+    :'<li><span>還沒有紀錄。到「今日記錄」點一下就會出現在這裡。</span></li>';
+  $('#demoBtn').textContent=demo?'關閉 Demo，回到我的資料':'開啟 Demo 測試模式';
+}
+function levelName(c){let n=LEVELS[0][1];LEVELS.forEach(l=>{if(c>=l[0])n=l[1]});return n}
+function renderMonthlyStats(){
+  const now=new Date(),prefix=key(new Date(now.getFullYear(),now.getMonth(),1)).slice(0,7);
+  const entries=Object.keys(data).filter(k=>k.startsWith(prefix)&&dayCount(data[k]));
+  let c=0,w=0,best={date:'',count:0};
+  entries.forEach(k=>{const n=dayCount(data[k]);c+=n;w+=dayWeight(data[k]);if(n>best.count)best={date:k,count:n}});
+  $('#monthCount').textContent=c;$('#monthWeight').textContent=w;$('#monthDays').textContent=entries.length;
+  $('#monthAverage').textContent=entries.length?(c/entries.length).toFixed(1):'0';
+  $('#monthBest').textContent=best.date?`本月最活躍的一天：${best.date}，完成 ${best.count} 件減塑行動。`:'本月還沒有紀錄，今天就開始吧！';
+}
+
+function renderHeat(){
+  const end=new Date(),dow=(end.getDay()+6)%7; /* 週一為一週開頭 */
+  const start=addDays(end,-(dow+77)); const cell=18,gap=4;
+  let out='';
+  for(let w=0;w<12;w++)for(let r=0;r<7;r++){
+    const d=addDays(start,w*7+r); if(d>end)continue;
+    const k=key(d),c=dayCount(data[k]);
+    const op=c===0?1:c<3?.35:c<6?.65:1, fill=c===0?'var(--soft)':'var(--accent)';
+    out+=`<rect x="${w*(cell+gap)}" y="${r*(cell+gap)}" width="${cell}" height="${cell}" rx="4" fill="${fill}" opacity="${op}"><title>${k}：${c} 件</title></rect>`;
+  }
+  const W=12*(cell+gap)-gap,H=7*(cell+gap)-gap;
+  $('#heat').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:200px" role="img" aria-label="最近十二週每日減塑件數熱力圖">${out}</svg>`;
+}
+function shareUrl(){
+  const t=totals();
+  const p=btoa(unescape(encodeURIComponent(JSON.stringify({c:t.c,w:t.w,s:streak()}))));
+  return location.origin==='null'||location.protocol==='file:'?location.href.split(/[?#]/)[0]+'?s='+encodeURIComponent(p):location.origin+location.pathname+'?s='+encodeURIComponent(p);
+}
+function showShared(){
+  let o;try{
+    const p=new URLSearchParams(location.search).get('s');if(!p)return;
+    o=JSON.parse(decodeURIComponent(escape(atob(p))));
+  }catch(e){return}
+  const ok=v=>Number.isInteger(v)&&v>=0&&v<1e6;
+  if(!o||!ok(o.c)||!ok(o.w)||!ok(o.s))return;
+  $('#smC').textContent=o.c;$('#smW').textContent=o.w;$('#smS').textContent=o.s;
+  $('#smLevel').textContent='目前海洋等級：'+levelName(o.c);
+  $('#shareModal').hidden=false;$('#smClose').focus();
+}
+function closeShared(){$('#shareModal').hidden=true;history.replaceState(null,'',location.pathname+location.hash)}
+function renderAll(){document.body.classList.toggle('demo',demo);renderHome();renderRecord();renderStats();renderMonthlyStats();renderHeat();renderBadges();renderExtras();renderCalendar();renderDailyMission()}
+
+/* ---------- 日曆與知識測驗 ---------- */
+let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+function renderCalendar(){
+  const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();
+  $('#calendarTitle').textContent=`${y} 年 ${m+1} 月`;
+  const first=new Date(y,m,1),last=new Date(y,m+1,0),offset=(first.getDay()+6)%7;
+  const labels=['一','二','三','四','五','六','日'];
+  let html=labels.map(x=>`<div class="weekday">${x}</div>`).join('');
+  for(let i=0;i<offset;i++)html+='<div></div>';
+  for(let d=1;d<=last.getDate();d++){
+    const date=key(new Date(y,m,d)),count=dayCount(data[date]),isToday=date===today(),future=date>today();
+    html+=`<button class="calendar-day ${count?'has-data':''} ${isToday?'today':''}" type="button" data-date="${date}" ${future?'disabled':''} aria-label="${date}，${count} 件減塑紀錄"><b>${d}</b><small>${count?count+' 件':' '}</small></button>`;
+  }
+  $('#calendarGrid').innerHTML=html;
+  $('#prevMonth').disabled=y<2000;
+  $('#nextMonth').disabled=(y===new Date().getFullYear()&&m===new Date().getMonth());
+}
+$('#calendarGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-date]');if(!b)return;cur=b.dataset.date;location.hash='#record';renderRecord()});
+$('#prevMonth').addEventListener('click',()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar()});
+$('#nextMonth').addEventListener('click',()=>{if(calendarMonth<new Date(new Date().getFullYear(),new Date().getMonth(),1)){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderCalendar()}});
+const QUIZ=[
+ {q:'想從源頭減少一次性塑膠，哪一個做法最直接？',a:['把所有塑膠都丟進一般垃圾','自備可重複使用的杯子和餐具','買更多瓶裝水'],c:1,e:'自備可重複使用用品，能直接減少一次性用品的需求。'},
+ {q:'外帶飲料時，哪個選擇能減少不必要的塑膠？',a:['主動索取兩支吸管','選擇不需要吸管與杯蓋','多拿幾個塑膠袋備用'],c:1,e:'不需要的吸管、杯蓋和袋子可以直接拒絕，從源頭減量。'},
+ {q:'下列哪一項屬於重複使用（Reuse）？',a:['使用自己的環保杯多次','把垃圾丟進河流','每次都買新的塑膠袋'],c:0,e:'重複使用可延長用品壽命，減少一次性用品消耗。'},
+ {q:'購物時，哪個做法較符合減少包裝的原則？',a:['每件商品都選獨立小包裝','選擇散裝或包裝較少的商品','多拿一層外袋'],c:1,e:'選擇散裝或包裝較少的商品，可減少不必要的包材。'},
+ {q:'減塑行動最重要的目標是什麼？',a:['只把垃圾藏起來','增加一次性用品使用量','減少不必要的資源消耗與廢棄物'],c:2,e:'減塑的核心是從源頭減少消耗，並建立可持續的生活習慣。'}
+];
+let quizIndex=0,quizScore=0,quizAnswered=false;
+function renderQuiz(){
+  const q=QUIZ[quizIndex];quizAnswered=false;
+  $('#quizProgress').textContent=`第 ${quizIndex+1} / ${QUIZ.length} 題`;
+  $('#quizScore').textContent=`目前答對 ${quizScore} 題`;
+  $('#quizBar').style.width=((quizIndex+1)/QUIZ.length*100)+'%';
+  $('#quizQuestion').textContent=q.q;
+  $('#quizOptions').innerHTML=q.a.map((a,i)=>`<button type="button" class="quiz-option" data-answer="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join('');
+  $('#quizFeedback').hidden=true;$('#quizFeedback').textContent='';$('#quizNext').disabled=true;
+  $('#quizNext').textContent=quizIndex===QUIZ.length-1?'查看結果':'下一題';
+}
+$('#quizOptions').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-answer]');if(!b||quizAnswered)return;
+  quizAnswered=true;const answer=Number(b.dataset.answer),q=QUIZ[quizIndex];
+  if(answer===q.c)quizScore++;
+  document.querySelectorAll('.quiz-option').forEach((el,i)=>{el.disabled=true;if(i===q.c)el.classList.add('correct');else if(i===answer)el.classList.add('wrong')});
+  $('#quizScore').textContent=`目前答對 ${quizScore} 題`;
+  $('#quizFeedback').hidden=false;$('#quizFeedback').textContent=(answer===q.c?'答對了！':'再接再厲！')+' '+q.e;
+  $('#quizNext').disabled=false;
+});
+$('#quizNext').addEventListener('click',()=>{
+  if(!quizAnswered)return;
+  if(quizIndex<QUIZ.length-1){quizIndex++;renderQuiz();return}
+  $('#quizProgress').textContent='測驗完成';$('#quizQuestion').textContent=`你答對 ${quizScore} / ${QUIZ.length} 題！`;
+  $('#quizOptions').innerHTML='';$('#quizFeedback').hidden=false;
+  $('#quizFeedback').textContent=quizScore===QUIZ.length?'太棒了！你是減塑知識達人。':quizScore>=3?'做得不錯！再看看解說，讓減塑知識更完整。':'別灰心！重新測驗並記住每題的小知識吧。';
+  $('#quizNext').disabled=true;$('#quizBar').style.width='100%';
+});
+$('#quizRestart').addEventListener('click',()=>{quizIndex=0;quizScore=0;renderQuiz()});
+renderQuiz();
+
+/* ---------- events ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
+$('#actions').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-d]');if(!b)return;
+  const id=b.closest('.act').dataset.id,delta=+b.dataset.d,k=cur,rc=b.getBoundingClientRect();
+  data[k]=data[k]||{};
+  const next=Math.max(0,(data[k][id]||0)+delta);
+  if(next===(data[k][id]||0))return;
+  if(next)data[k][id]=next;else delete data[k][id];
+  if(!dayCount(data[k]))delete data[k];
+  save();checkBadges(true);renderAll();
+  if(delta>0){const a=ACTIONS.find(x=>x.id===id);toast(`${a.n}＋1，少了 ${a.g} 公克塑膠`);floatPlus(rc,'+'+a.g+'g')}
+});
+$('#dateSel').addEventListener('change',e=>{const v=e.target.value;if(v&&v<=today()){cur=v;renderRecord()}else e.target.value=cur});
+$('#todayBtn').addEventListener('click',()=>{cur=today();renderRecord()});
+$('#shareBtn').addEventListener('click',()=>{
+  const t=totals();
+  const txt=`我在「外帶減塑挑戰」累積減塑 ${t.c} 件、少用約 ${t.w} 公克塑膠，連續 ${streak()} 天，一起讓海洋變清澈吧！`;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('成果文字已複製'),()=>prompt('請手動複製：',txt));
+});
+$('#linkBtn').addEventListener('click',()=>{
+  const url=shareUrl(),t=totals();
+  if(navigator.share){navigator.share({title:'外帶減塑挑戰',text:`我已減塑 ${t.c} 件，一起來挑戰！`,url}).catch(()=>{});return}
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast('分享連結已複製'),()=>prompt('請手動複製：',url));
+});
+$('#smClose').addEventListener('click',closeShared);
+$('#shareModal').addEventListener('click',e=>{if(e.target.id==='shareModal')closeShared()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#shareModal').hidden)closeShared()});
+$('#exportBtn').addEventListener('click',()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download='plastic-reduction-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+$('#importBtn').addEventListener('click',()=>$('#importFile').click());
+$('#importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const o=JSON.parse(r.result);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;
+    const ids=ACTIONS.map(a=>a.id);
+    Object.keys(o).forEach(k=>{
+      const d=o[k];
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!d||typeof d!=='object'||Array.isArray(d))throw 0;
+      Object.keys(d).forEach(id=>{if(!ids.includes(id)||!Number.isInteger(d[id])||d[id]<0)throw 0});
+    });
+    data=o;save();checkBadges(false);renderAll();toast('匯入完成');
+  }catch(err){toast('檔案格式不正確')}};
+  r.readAsText(f);e.target.value='';
+});
+$('#resetBtn').addEventListener('click',()=>{
+  if(!confirm('確定要清除目前模式下的所有紀錄嗎？'))return;
+  data={};unlocked=new Set();saveBadges();save();renderAll();toast('已清除資料');
+});
+$('#demoBtn').addEventListener('click',()=>{
+  demo=!demo;try{localStorage.setItem('plastic-demo-on',demo?'1':'0')}catch(e){}
+  load();renderAll();toast(demo?'已進入 Demo 模式':'已回到你的資料');
+});
+$('#themeBtn').addEventListener('click',()=>{
+  const r=document.documentElement;
+  const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme=dark?'light':'dark';
+  try{localStorage.setItem('plastic-theme',r.dataset.theme)}catch(e){}
+});
+try{const th=localStorage.getItem('plastic-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
+
+function route(){
+  const v=(location.hash||'#home').slice(1);
+  const name=['home','record','stats','calendar','knowledge','badges','about'].includes(v)?v:'home';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id==='view-'+name));
+  document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.v===name;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+/* ===== 新功能：每週挑戰、小知識、等值換算、一鍵記錄、動畫 ===== */
+const TIPS=['杯蓋、吸管不拿，是最容易開始的一步。','外送時記得勾選「不需要餐具」。','不少飲料店提供自備杯優惠，下次先問問店員。','水壺放進包包，一年可以少用好幾百個瓶子。','塑膠袋放在門口或包包裡，出門才不會忘記帶。','先減少使用，比回收更根本。','自備餐盒外帶，也能少掉一堆小包裝。'];
+const CHALLENGES=[['cup',5,'自備飲料杯'],['cutlery',5,'自備餐具'],['bag',6,'拒絕塑膠袋'],['bottle',4,'自備水壺'],['box',3,'自備餐盒'],['straw',7,'不用吸管']];
+let tipI=new Date().getDate()%TIPS.length;
+const prevNum={};
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(id,to){
+  const el=$('#'+id),from=prevNum[id]||0;prevNum[id]=to;
+  if(from===to||calm()){el.textContent=to;return}
+  const t0=performance.now();
+  (function f(t){const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
+}
+function weekInfo(){
+  const mon=addDays(new Date(),-((new Date().getDay()+6)%7));
+  const ch=CHALLENGES[Math.floor(mon.getTime()/6048e5)%CHALLENGES.length];
+  let c=0;for(let i=0;i<7;i++)c+=(data[key(addDays(mon,i))]||{})[ch[0]]||0;
+  return{ch,c};
+}
+function renderExtras(){
+  const t=totals();
+  countUp('sTotal',t.c);countUp('sWeight',t.w);countUp('sStreak',streak());
+  $('#equiv').textContent=t.w?`相當於少用約 ${Math.round(t.w/6)} 個塑膠袋，或 ${Math.round(t.w/15)} 個寶特瓶 🌊`:'開始記錄後，這裡會換算成「少用了幾個塑膠袋」。';
+  const w=weekInfo(),done=w.c>=w.ch[1];
+  $('#wkTitle').textContent=(done?'✅ ':'🎯 ')+`本週挑戰：${w.ch[2]} ${w.ch[1]} 次`;
+  $('#wkBar').style.width=Math.min(100,w.c/w.ch[1]*100)+'%';
+  $('#wkSub').textContent=done?`完成了！本週已 ${w.c} 次`:`目前 ${w.c} / ${w.ch[1]} 次，每週一換新挑戰`;
+  const mon=addDays(new Date(),-((new Date().getDay()+6)%7));
+  let weekTotal=0;for(let i=0;i<7;i++)weekTotal+=dayCount(data[key(addDays(mon,i))]);
+  $('#weeklyGoalInput').value=weeklyGoal;
+  $('#personalGoalBar').style.width=Math.min(100,weekTotal/weeklyGoal*100)+'%';
+  $('#personalGoalText').textContent=`本週已完成 ${weekTotal} / ${weeklyGoal} 件${weekTotal>=weeklyGoal?'，目標達成！🎉':''}`;
+  $('#tipText').textContent=TIPS[tipI];
+}
+const MISSIONS=[['cup',1,'今天自備一杯飲料','帶著自己的杯子買飲料。'],['bag',1,'今天拒絕一個塑膠袋','購物時使用自己的購物袋。'],['cutlery',1,'今天自備餐具','外食時不拿一次性餐具。'],['bottle',1,'今天帶上水壺','出門前裝好自己的水壺。'],['box',1,'今天使用可重複餐盒','外帶時試著自備餐盒。'],['straw',1,'今天不拿吸管','選擇直接飲用或自備吸管。']];
+function missionForToday(){const n=Math.floor(new Date(today()+'T00:00:00').getTime()/864e5);return MISSIONS[((n%MISSIONS.length)+MISSIONS.length)%MISSIONS.length]}
+function renderDailyMission(){
+  const m=missionForToday(),done=(data[today()]||{})[m[0]]||0;
+  $('#dailyMissionTitle').textContent=m[2];$('#dailyMissionText').textContent=m[3]+`（${Math.min(done,m[1])}/${m[1]}）`;
+  $('#dailyMissionBar').style.width=Math.min(100,done/m[1]*100)+'%';
+  $('#dailyMissionBtn').textContent=done>=m[1]?'已完成 ✓':'記錄任務';$('#dailyMissionBtn').disabled=done>=m[1];
+}
+$('#dailyMissionBtn').addEventListener('click',()=>{
+  const m=missionForToday();data[today()]=data[today()]||{};data[today()][m[0]]=(data[today()][m[0]]||0)+1;
+  save();checkBadges(true);renderAll();toast('今日任務完成！繼續保持 🌱');
+});
+
+function confetti(n){
+  if(calm())return;
+  const E=['🫧','🐢','🐠','🌊','✨','💙'];
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');s.className='confetti';s.textContent=E[i%E.length];
+    s.style.left=Math.random()*100+'vw';s.style.setProperty('--dx',(Math.random()*160-80)+'px');
+    s.style.animationDelay=Math.random()*.4+'s';s.style.fontSize=(14+Math.random()*14)+'px';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),2800);
+  }
+}
+function floatPlus(rc,txt){
+  if(calm())return;
+  const s=document.createElement('span');s.className='floatplus';s.textContent=txt;
+  s.style.left=(rc.left+rc.width/2)+'px';s.style.top=rc.top+'px';
+  document.body.appendChild(s);setTimeout(()=>s.remove(),1000);
+}
+$('#tipBtn').addEventListener('click',()=>{tipI=(tipI+1)%TIPS.length;$('#tipText').textContent=TIPS[tipI]});
+$('#saveWeeklyGoal').addEventListener('click',()=>{
+  const value=Number($('#weeklyGoalInput').value);
+  if(!Number.isInteger(value)||value<1||value>500){toast('請輸入 1 至 500 的整數');$('#weeklyGoalInput').value=weeklyGoal;return}
+  weeklyGoal=value;try{localStorage.setItem(WEEKLY_GOAL_KEY,String(weeklyGoal))}catch(e){}
+  renderExtras();toast('每週目標已更新');
+});
+$('#actionSearch').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLocaleLowerCase();
+  document.querySelectorAll('.act').forEach(el=>{
+    const a=ACTIONS.find(x=>x.id===el.dataset.id);
+    el.hidden=!!q&&!(`${a.n} ${a.id}`.toLocaleLowerCase().includes(q));
+  });
+});
+$('#csvBtn').addEventListener('click',()=>{
+  const rows=[['日期','行動','次數','估計減塑重量(g)']];
+  Object.keys(data).sort().forEach(date=>{
+    ACTIONS.forEach(a=>{const count=data[date]?.[a.id]||0;if(count)rows.push([date,a.n,count,count*a.g])});
+  });
+  const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='plastic-reduction-report-'+today()+'.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);toast('CSV 報表已下載');
+});
+$('#comboBtn').addEventListener('click',()=>{
+  data[cur]=data[cur]||{};
+  ['cup','cutlery','bag'].forEach(id=>{data[cur][id]=(data[cur][id]||0)+1});
+  save();checkBadges(true);renderAll();toast('外帶三件組完成！少了 26 公克塑膠');confetti(10);
+});
+/* 與 Vue 延伸頁同步：另一個分頁改了紀錄，或按「上一頁」回來時，重新讀取資料 */
+function syncFromStorage(){load();renderAll()}
+window.addEventListener('storage',e=>{if(e.key===storeKey())syncFromStorage()});
+window.addEventListener('pageshow',e=>{if(e.persisted)syncFromStorage()});
+buildActions();load();renderAll();route();showShared();
+})();
+</script>
+</body>
+</html>
